@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Supermercado Mega Preços</title>
+<style>
+:root{--green:#08783e;--lime:#d9f36a;--dark:#173323;--cream:#f7f8f2}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--cream);color:#203329}
+header{background:var(--green);color:white;padding:22px 5%;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.brand{font-size:clamp(23px,4vw,34px);font-weight:900}.brand span{color:var(--lime)}
+header p{margin:5px 0 0;color:#e4f6e9}.cart{background:var(--lime);color:var(--dark);padding:11px 16px;border-radius:25px;font-weight:bold}
+.hero{padding:42px 5%;background:linear-gradient(110deg,#e7f5d8,#fff);display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.hero h1{font-size:clamp(30px,5vw,48px);margin:0 0 10px;color:var(--dark)}.hero p{font-size:18px;margin:0}
+.hero strong{background:var(--green);color:white;padding:12px 18px;border-radius:10px}
+main{padding:30px 5%;max-width:1200px;margin:auto}.tools{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+input,select{padding:12px 14px;border:1px solid #cbd8cb;border-radius:10px;font-size:15px;background:white}
+input{flex:1;min-width:200px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:18px}
+.product{background:white;border-radius:16px;padding:17px;box-shadow:0 4px 15px #17332312;display:flex;flex-direction:column}
+.pic{height:125px;border-radius:12px;background:#f1f7e9;display:grid;place-items:center;font-size:60px}
+.product h3{margin:14px 0 5px}.category{color:#728176;font-size:13px}.price{font-size:23px;font-weight:900;color:var(--green);margin:12px 0}
+button{border:0;border-radius:10px;padding:12px;background:var(--green);color:white;font-weight:bold;font-size:15px;cursor:pointer}
+button:hover{filter:brightness(1.1)}.product button{margin-top:auto}
+footer{text-align:center;background:var(--dark);color:#eaf4e9;padding:25px;margin-top:40px}
+.cart-panel{background:white;border:1px solid #dce6d9;border-radius:14px;padding:18px;margin-top:26px}
+.cart-panel h2{margin-top:0}.cart-line{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #edf0eb}
+.total{font-size:22px;font-weight:900;text-align:right;margin:15px 0;color:var(--green)}
+.small{font-size:13px;color:#6a776d}
+@media(max-width:520px){header{align-items:flex-start}.hero{padding-top:30px}.cart{margin-left:auto}}
+</style>
+</head>
+<body>
+<header>
+  <div><div class="brand">🛒 SUPERMERCADO <span>MEGA PREÇOS</span></div><p economia de verdade pertinho de você!</p></div>
+  <div class="cart">🛍️ Carrinho: <span id="count">0</span></div>
+</header>
+<section class="hero">
+  <div><h1>Ofertas que cabem<br>no seu bolso!</h1><p>Qualidade, variedade e preços especiais todos os dias.</p></div>
+  <strong>OFERTAS DA SEMANA</strong>
+</section>
+<main>
+  <div class="tools">
+    <input id="search" type="search" placeholder="🔎 Buscar produto..." aria-label="Buscar produto">
+    <select id="category" aria-label="Filtrar categoria"><option value="Todos">Todas as categorias</option><option>Mercearia</option><option>Bebidas</option><option>Limpeza</option><option>Hortifruti</option><option>Padaria</option></select>
+  </div>
+  <section class="grid" id="products"></section>
+  <section class="cart-panel">
+    <h2>Seu carrinho</h2><div id="cartItems"><p class="small">Seu carrinho está vazio. Adicione produtos para começar!</p></div>
+    <div class="total">Total: R$ <span id="total">0,00</span></div>
+    <button onclick="finishOrder()">Finalizar pedido</button>
+    <p class="small">Demonstração: este site não processa pagamentos nem envia pedidos reais.</p>
+  </section>
+</main>
+<footer><b>Supermercado Mega Preços</b><br>Obrigado pela preferência!<br><span class="small">Preços ilustrativos — atualize com os valores da sua loja.</span></footer>
+<script>
+const products=[
+{name:"Arroz 5 kg",cat:"Mercearia",price:24.90,emoji:"🍚"},
+{name:"Feijão 1 kg",cat:"Mercearia",price:7.99,emoji:"🫘"},
+{name:"Óleo de soja 900 ml",cat:"Mercearia",price:6.49,emoji:"🫗"},
+{name:"Açúcar 1 kg",cat:"Mercearia",price:4.79,emoji:"🍬"},
+{name:"Café 250 g",cat:"Mercearia",price:12.90,emoji:"☕"},
+{name:"Leite 1 L",cat:"Bebidas",price:5.29,emoji:"🥛"},
+{name:"Suco 1 L",cat:"Bebidas",price:7.50,emoji:"🧃"},
+{name:"Água mineral 1,5 L",cat:"Bebidas",price:2.99,emoji:"💧"},
+{name:"Detergente",cat:"Limpeza",price:2.49,emoji:"🧴"},
+{name:"Sabão em pó 800 g",cat:"Limpeza",price:9.90,emoji:"🫧"},
+{name:"Banana 1 kg",cat:"Hortifruti",price:5.99,emoji:"🍌"},
+{name:"Maçã 1 kg",cat:"Hortifruti",price:8.90,emoji:"🍎"},
+{name:"Pão de forma",cat:"Padaria",price:8.49,emoji:"🍞"},
+{name:"Bolo simples",cat:"Padaria",price:14.90,emoji:"🍰"}
+];
+let cart={};
+const money=n=>n.toFixed(2).replace(".",",");
+function render(){
+ const q=document.getElementById("search").value.toLowerCase(),c=document.getElementById("category").value;
+ document.getElementById("products").innerHTML=products.filter(p=>p.name.toLowerCase().includes(q)&&(c==="Todos"||p.cat===c)).map(p=>`
+ <article class="product"><div class="pic">${p.emoji}</div><h3>${p.name}</h3><div class="category">${p.cat}</div><div class="price">R$ ${money(p.price)}</div><button onclick="add('${p.name.replace(/'/g,"\\'")}')">Adicionar ao carrinho</button></article>`).join("")||"<p>Nenhum produto encontrado.</p>";
+ renderCart();
+}
+function add(name){cart[name]=(cart[name]||0)+1;renderCart()}
+function change(name,delta){cart[name]+=delta;if(cart[name]<=0)delete cart[name];renderCart()}
+function renderCart(){
+ const entries=Object.entries(cart),count=entries.reduce((s,[,n])=>s+n,0),total=entries.reduce((s,[name,n])=>s+products.find(p=>p.name===name).price*n,0);
+ document.getElementById("count").textContent=count;document.getElementById("total").textContent=money(total);
+ document.getElementById("cartItems").innerHTML=entries.length?entries.map(([name,n])=>`<div class="cart-line"><span>${name} × ${n}</span><span><button aria-label="Diminuir ${name}" onclick="change('${name.replace(/'/g,"\\'")}',-1)">−</button> <button aria-label="Aumentar ${name}" onclick="change('${name.replace(/'/g,"\\'")}',1)">+</button></span></div>`).join(""):'<p class="small">Seu carrinho está vazio. Adicione produtos para começar!</p>';
+}
+function finishOrder(){if(!Object.keys(cart).length){alert("Adicione algum produto ao carrinho.");return}alert("Pedido demonstrativo! Para receber pedidos reais, configure WhatsApp, endereço e formas de pagamento.");}
+document.getElementById("search").addEventListener("input",render);document.getElementById("category").addEventListener("change",render);render();
+</script>
+</body>
+</html>
